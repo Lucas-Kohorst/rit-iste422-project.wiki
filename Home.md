@@ -52,45 +52,46 @@ First the function iterates over the fields array for endpoints. If when is foun
 If both EP1 and EP2 flags are set this implies lack of normalization in the database and error is thrown on the GUI. As seen in the following code snippet:
 
 ```
-         if (connectors[cIndex].getIsEP1Field() && connectors[cIndex].getIsEP2Field()) { //both endpoints are fields, implies lack of normalization
-            JOptionPane.showMessageDialog(null, "The Edge Diagrammer file\n" + parseFile + "\ncontains composite attributes. Please resolve them and try again.");
-            EdgeConvertGUI.setReadSuccess(false); //this tells GUI not to populate JList components
-            break; //stop processing list of Connectors
-         }
+
+if (connectors[cIndex].getIsEP1Field() && connectors[cIndex].getIsEP2Field()) { //both endpoints are fields, implies lack of normalization
+   JOptionPane.showMessageDialog(null, "The Edge Diagrammer file\n" + parseFile + "\ncontains composite attributes. Please resolve them and try again.");
+   EdgeConvertGUI.setReadSuccess(false); //this tells GUI not to populate JList components
+   break; //stop processing list of Connectors
+}
 ```
 
 If both EP1 and EP2 are tables then an error is thrown as there is a many-many relationship between the tables:
 
 ```
-         if (connectors[cIndex].getIsEP1Table() && connectors[cIndex].getIsEP2Table()) { //both endpoints are tables
-            if ((connectors[cIndex].getEndStyle1().indexOf("many") >= 0) &&
-                (connectors[cIndex].getEndStyle2().indexOf("many") >= 0)) { //the connector represents a many-many relationship, implies lack of normalization
-               JOptionPane.showMessageDialog(null, "There is a many-many relationship between tables\n\"" + tables[table1Index].getName() + "\" and \"" + tables[table2Index].getName() + "\"" + "\nPlease resolve this and try again.");
-               EdgeConvertGUI.setReadSuccess(false); //this tells GUI not to populate JList components
-               break; //stop processing list of Connectors
-            } else { //add Figure number to each table's list of related tables
-               tables[table1Index].addRelatedTable(tables[table2Index].getNumFigure());
-               tables[table2Index].addRelatedTable(tables[table1Index].getNumFigure());
-               continue; //next Connector
-            }
-         }
+ if (connectors[cIndex].getIsEP1Table() && connectors[cIndex].getIsEP2Table()) { //both endpoints are tables
+   if ((connectors[cIndex].getEndStyle1().indexOf("many") >= 0) &&
+         (connectors[cIndex].getEndStyle2().indexOf("many") >= 0)) { //the connector represents a many-many relationship, implies lack of normalization
+      JOptionPane.showMessageDialog(null, "There is a many-many relationship between tables\n\"" + tables[table1Index].getName() + "\" and \"" + tables[table2Index].getName() + "\"" + "\nPlease resolve this and try again.");
+      EdgeConvertGUI.setReadSuccess(false); //this tells GUI not to populate JList components
+      break; //stop processing list of Connectors
+   } else { //add Figure number to each table's list of related tables
+      tables[table1Index].addRelatedTable(tables[table2Index].getNumFigure());
+      tables[table2Index].addRelatedTable(tables[table1Index].getNumFigure());
+      continue; //next Connector
+   }
+}
 ```
 Finally if a field has not been assigned to a table yet the following error is thrown:
 
 ```
-         if (fieldIndex >=0 && fields[fieldIndex].getTableID() == 0) { //field has not been assigned to a table yet
-            if (connectors[cIndex].getIsEP1Table()) { //endpoint1 is the table
-               tables[table1Index].addNativeField(fields[fieldIndex].getNumFigure()); //add to the appropriate table's field list
-               fields[fieldIndex].setTableID(tables[table1Index].getNumFigure()); //tell the field what table it belongs to
-            } else { //endpoint2 is the table
-               tables[table2Index].addNativeField(fields[fieldIndex].getNumFigure()); //add to the appropriate table's field list
-               fields[fieldIndex].setTableID(tables[table2Index].getNumFigure()); //tell the field what table it belongs to
-            }
-         } else if (fieldIndex >=0) { //field has already been assigned to a table
-            JOptionPane.showMessageDialog(null, "The attribute " + fields[fieldIndex].getName() + " is connected to multiple tables.\nPlease resolve this and try again.");
-            EdgeConvertGUI.setReadSuccess(false); //this tells GUI not to populate JList components
-            break; //stop processing list of Connectors
-         }
+  if (fieldIndex >=0 && fields[fieldIndex].getTableID() == 0) { //field has not been assigned to a table yet
+   if (connectors[cIndex].getIsEP1Table()) { //endpoint1 is the table
+      tables[table1Index].addNativeField(fields[fieldIndex].getNumFigure()); //add to the appropriate table's field list
+      fields[fieldIndex].setTableID(tables[table1Index].getNumFigure()); //tell the field what table it belongs to
+   } else { //endpoint2 is the table
+      tables[table2Index].addNativeField(fields[fieldIndex].getNumFigure()); //add to the appropriate table's field list
+      fields[fieldIndex].setTableID(tables[table2Index].getNumFigure()); //tell the field what table it belongs to
+   }
+} else if (fieldIndex >=0) { //field has already been assigned to a table
+   JOptionPane.showMessageDialog(null, "The attribute " + fields[fieldIndex].getName() + " is connected to multiple tables.\nPlease resolve this and try again.");
+   EdgeConvertGUI.setReadSuccess(false); //this tells GUI not to populate JList components
+   break; //stop processing list of Connectors
+}
 ```
 
 After passing the three error checks, ```resolveConnectors()``` is complete and the .edg file is successfully parsed. 
