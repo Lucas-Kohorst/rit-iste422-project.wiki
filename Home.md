@@ -96,5 +96,8 @@ Finally if a field has not been assigned to a table yet the following error is t
 
 After passing the three error checks, ```resolveConnectors()``` is complete and the .edg file is successfully parsed. 
 
+You should now be able to see the tables and fields from your .edg file on the GUI interface. 
+
 ### Feature 2: Write DDL File
+
 
