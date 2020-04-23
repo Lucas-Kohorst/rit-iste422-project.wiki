@@ -32,7 +32,7 @@ In ```EdgeConvertGUI.java:1157``` there is a EdgeMenuListener that is listening 
 
 You can see at the end of the constructor ```this.openFile(parseFile)``` is called. ```openFile()``` reads in the input file with a ```FileReader``` and ```BufferedReader``` object. If the .edg file is in the correct format than ```openFile()``` calls three methods ```parseSaveFile```, ```makeArrays()```, ```resolveConnectors()```. Otherwise the file parsing exits with an exception. Below is a description of the three mentioned functions. 
 
-#### ```parseSaveFile()```
+#### ```EdgeConvertFileParser: parseSaveFile()```
 This function will parse a .edg file and make ```EdgeTable``` and ```EdgeField``` objects with the data for easy use in the rest of the application. 
 
 In order to create the ```EdgeTable``` while the function starts with "Table: " the lines are read in and create a new ```EdgeTable``` object then using a ```StringTokenizer``` object the number of fields for the given ```EdgeTable``` object are determined. A for loop iterates over these and adds a field to the ```EdgeTable```. 
@@ -41,10 +41,10 @@ A ```StringTokenizer`` object is used again to determine if there is a relations
 
 If there is a problem like the current line being read is ```null``` then the errors are handled by skipping the token. 
 
-#### ```makeArrays()```
+#### ```EdgeConvertFileParser: makeArrays()```
 Simple helper function takes in the tables, fields, or connectors and if they are not null converts and casts them to an Array from an Arraylist. 
 
-#### ```resolveConnectors()```
+#### ```EdgeConvertFileParser: resolveConnectors()```
 Tables and Fields parsed by the application from the .edg file will likely be connected in one way or another (primary/foreign keys). ```resolveConnectors()``` parses these and identifies the appropriate flags. 
 
 First the function iterates over the fields array for endpoints. If when is found a flag is set. Next the tables are iterated over and same as before a flag is set with the ```setEPField()``` (Note: this method is either ```setEP1Field()``` or ```setEP2Field```) method. 
@@ -98,6 +98,39 @@ After passing the three error checks, ```resolveConnectors()``` is complete and 
 
 You should now be able to see the tables and fields from your .edg file on the GUI interface. 
 
-### Feature 2: Write DDL File
+### Feature 2: Create DDL
+
+In order to create a [Data Definition Language File](https://en.wikipedia.org/wiki/Data_definition_language) you first have to set your Output save directory. Go to Options > Set Output File Definition Location this MUST be set the the directory that contains your ```.class``` files. Then you can click Create DDL. This will ask you to choose a product name (a list of these will display if parsed correctly) and finally a Database name. A SQL script will then be generated and saved. 
+
+#### Problems 
+There are some problems with this method. 
+1. The File Picker for setting the output file definition location would form an infinite loop if you pressed cancel or selected an incorrect file. 
+   - This has been fixed by changing the ```while``` to a ```for``` loop
+2. If there are no Product name (due to incorrect definition file) than none will display on the "Choose Product Name" picker this can be confusing. 
+
+#### Description of functions for create ddl
+Create DDL is kicked off in the GUI with the ```CreateDDLButtonListener``` which implements ActionListener. When clicked the method will check that the user has an output directory selected. If not if will display the prompt to choose an output directory. If the output directory is given than ```setOutpuClasses```, ```getSQLStatements```, and ```writeSQL``` will be called to create the DDL. 
+
+#### ```EdgeConvertGUI: getOutputClasses()```
+
+This function gathers all classes that extend ```EdgeConvertCreateDDL``` in order to return the classes as Product Names. 
+
+First, the method iterates through all the ```.class``` files and then gathers only those that also extend ```EdgeConvertCreateDDL```. Next the method ```getProductName()``` is invoked and the products are added to the ```alProductNames``` list. This list is then shown to the user in the GUI in order to pick the Product Name for the creation of the DDL. 
+
+#### Problems 
+This method relies on the ```.class``` files that extend ```EdgeConvertCreateDDL``` and have the method ```getProductName```. However, the loop that searches the files for the ```.class``` files only lists the files in the working directory. This means YOU MUST set the Output Directory as the folder containing the ```.classs``` files. The prompt in the GUI has been updated accordingly to reflect this important note. 
+
+#### ```EdgeConvertGUI: getSQLStatements()```
+
+This method is pretty simple. First, it displays a prompt to the user via a JOptionPane to select a product. NOTE: if your output directory is not set correctly (set to a directory containing the class files). 
+
+Once the Product Name is chosen the the class of the product is stored in ```selectedSubClass`` by using the ```getClass()``` method. With this class the SQL String and Database name are stored and displayed to the user. This ends the method. 
+
+#### ```EdgeConvertGUI: writeSQL()```
+
+First this function resets the File Filters and if the file is not parsed, parses it. After the file is successfully parsed using ```EdgeConvertFileParser``` a prompt to save the file is displayed to the user. If the file would overwrite an existing file the user is notified. 
+
+
+
 
 
